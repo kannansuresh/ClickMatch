@@ -1,44 +1,41 @@
-name: Deploy to GitHub Pages
+name: Build & Deploy to Cloudflare Workers
 env:
   RELEASE_DIR: release
-  PUBLISH_DIR: release/wwwroot
   CSPROJ_FILE: src/Aneejian.Games.ClickMatch.Client/Aneejian.Games.ClickMatch.Client.csproj
-  INDEX_HTML: src/Aneejian.Games.ClickMatch.Client/wwwroot/index.html
-  BASE_HREF: /ClickMatch/
 
 on:
-  workflow_dispatch:    
+  workflow_dispatch:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: cf-clickmatch
+  cancel-in-progress: true
+
 jobs:
-  deploy-to-github-pages:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: Rewrite base href
-      uses: kannansuresh/ghaction-base-href-rewriter@v1.0.0
-      with:
-        html_path: ${{ env.INDEX_HTML }}
-        base_href: ${{ env.BASE_HREF }}
+      - name: Setup .NET Core SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0
 
-    - name: Setup .NET Core SDK
-      uses: actions/setup-dotnet@v4.0.0
-      with:
-        dotnet-version: 8.0
+      - name: Publish .NET Core Project
+        run: dotnet publish ${{ env.CSPROJ_FILE }} -c Release -o ${{ env.RELEASE_DIR }}
 
-    - name: Publish .NET Core Project
-      run: dotnet publish ${{ env.CSPROJ_FILE }} -c Release -o ${{ env.RELEASE_DIR }}
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
 
-    - name: Add .nojekyll file
-      run: touch ${{ env.PUBLISH_DIR }}/.nojekyll
-      
-    - name: GitHub Pages
-      if: success()
-      uses: crazy-max/ghaction-github-pages@v4.0.0
-      with:
-        target_branch: gh-pages
-        build_dir: ${{ env.PUBLISH_DIR }}
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: da748f06fa2d54816da3ad2a8293ed6d
+        run: bunx --bun wrangler deploy
