@@ -11,7 +11,7 @@ var randomNumbers = numbers.Take(5);
 
 var httpClient = new HttpClient();
 
-var fetchedThemes = await httpClient.GetFromJsonAsync<IEnumerable<ThemeData>>("https://aneejian.com/memory-game-resources/theme_info.json");
+var fetchedThemes = await httpClient.GetFromJsonAsync<IEnumerable<ThemeData>>("https://memory-game-resources.aneejian.com/theme_info.json");
 
 var selectedTheme = fetchedThemes?.FirstOrDefault(x => x.ThemeId == "animals");
 

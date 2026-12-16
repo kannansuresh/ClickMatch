@@ -1,0 +1,21 @@
+{
+  "name": "clickmatch",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./release/wwwroot",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    {
+      "pattern": "clickmatch.aneejian.com",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}
