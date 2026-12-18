@@ -53,5 +53,13 @@ async function onFetch(event) {
         cachedResponse = await cache.match(request);
     }
 
+    if (cachedResponse && cachedResponse.redirected) {
+        return new Response(cachedResponse.body, {
+            status: cachedResponse.status,
+            statusText: cachedResponse.statusText,
+            headers: cachedResponse.headers
+        });
+    }
+
     return cachedResponse || fetch(event.request);
 }

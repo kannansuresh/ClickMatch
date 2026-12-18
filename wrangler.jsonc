@@ -4,6 +4,7 @@
   "workers_dev": true,
   "assets": {
     "directory": "./release/wwwroot",
+    "html_handling": "none",
     "not_found_handling": "single-page-application"
   },
   "routes": [
